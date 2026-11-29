@@ -1,0 +1,198 @@
+<Window x:Class="InstallerBuilder.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Конструктор установщиков"
+        Width="1080" Height="780"
+        MinWidth="940" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        Closing="Window_Closing">
+
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Шапка ===== -->
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Конструктор установщиков" FontSize="24" FontWeight="SemiBold"/>
+                <TextBlock Text="Упакуйте папку с программой в один файл Setup.exe"
+                           Foreground="{StaticResource MutedBrush}"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="LoadProfileButton"
+                        Content="Загрузить профиль (.json)"
+                        Margin="0,0,10,0"
+                        Click="LoadProfileButton_Click"/>
+                <Button x:Name="SaveProfileButton"
+                        Content="Сохранить профиль (.json)"
+                        Click="SaveProfileButton_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== Основная часть: форма и журнал ===== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="360"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Форма настроек -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="FormPanel" Margin="0,0,14,0">
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Папка с программой"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="SourceFolderBox"
+                                     LostFocus="SourceFolderBox_LostFocus"
+                                     KeyDown="SourceFolderBox_KeyDown"/>
+                            <Button Grid.Column="1"
+                                    Content="Обзор..."
+                                    Margin="10,0,0,0"
+                                    Click="BrowseSourceButton_Click"/>
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Главный .exe файл"/>
+                        <ComboBox x:Name="MainExeCombo" Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="150"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Название программы"/>
+                                <TextBox x:Name="AppNameBox"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Версия"/>
+                                <TextBox x:Name="VersionBox" Text="1.0.0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Издатель"/>
+                        <TextBox x:Name="PublisherBox" Margin="0,0,0,16"/>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Путь установки по умолчанию"/>
+                        <TextBox x:Name="InstallPathBox"/>
+                        <TextBlock Text="{}{AppName} в пути заменяется названием программы, поддерживаются переменные вида %ProgramFiles%."
+                                   Foreground="{StaticResource MutedBrush}"
+                                   FontSize="11.5"
+                                   TextWrapping="Wrap"
+                                   Margin="2,6,0,16"/>
+
+                        <StackPanel Margin="0,0,0,18">
+                            <CheckBox x:Name="DesktopShortcutCheck" Content="Создать ярлык на Рабочем столе" IsChecked="True"/>
+                            <CheckBox x:Name="StartMenuShortcutCheck" Content="Создать ярлык в меню Пуск" IsChecked="True" Margin="0,10,0,0"/>
+                            <CheckBox x:Name="RunAfterInstallCheck" Content="Запустить программу после установки" IsChecked="True" Margin="0,10,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Итоговый установщик"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="OutputPathBox" Text="Setup.exe"/>
+                            <Button Grid.Column="1"
+                                    Content="Сохранить как..."
+                                    Margin="10,0,0,0"
+                                    Click="BrowseOutputButton_Click"/>
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Шаблон установщика (InstallerStub.exe)"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="StubPathBox" TextChanged="StubPathBox_TextChanged"/>
+                            <Button Grid.Column="1"
+                                    Content="Обзор..."
+                                    Margin="10,0,0,0"
+                                    Click="BrowseStubButton_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="StubStatusText"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Margin="2,6,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Журнал сборки -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Журнал сборки"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,12"/>
+                    <TextBox x:Name="LogBox"
+                             Grid.Row="1"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             VerticalAlignment="Stretch"
+                             VerticalContentAlignment="Top"
+                             HorizontalScrollBarVisibility="Disabled"
+                             VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Нижняя панель: прогресс и кнопка сборки ===== -->
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                <Grid Margin="0,0,0,8">
+                    <TextBlock x:Name="StatusText"
+                               Foreground="{StaticResource MutedBrush}"
+                               Text="Готов к сборке"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,60,0"/>
+                    <TextBlock x:Name="ProgressText"
+                               Text="0%"
+                               HorizontalAlignment="Right"
+                               FontWeight="SemiBold"/>
+                </Grid>
+                <ProgressBar x:Name="BuildProgress"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="OpenFolderButton"
+                        Content="Показать в папке"
+                        Visibility="Collapsed"
+                        Margin="0,0,10,0"
+                        Click="OpenFolderButton_Click"/>
+                <Button x:Name="BuildButton"
+                        Style="{StaticResource AccentButton}"
+                        Content="Собрать установщик"
+                        Click="BuildButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
